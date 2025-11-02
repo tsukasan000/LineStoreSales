@@ -1,0 +1,7 @@
+# 設定ファイル
+js/config.js
+
+# その他の一般的な除外ファイル
+node_modules/
+.DS_Store
+*.log

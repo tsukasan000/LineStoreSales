@@ -1,7 +1,9 @@
+import config from './config.js';
+
 document.addEventListener("DOMContentLoaded", function(event) {
     // LINE Creators Market APIの設定
-    const API_KEY = "YOUR_API_KEY"; // LINEのAPI keyを設定してください
-    const CREATOR_ID = "YOUR_CREATOR_ID"; // クリエイターIDを設定
+    const API_KEY = config.API_KEY;
+    const CREATOR_ID = config.CREATOR_ID;
 
     // 売上データを取得する関数
     async function fetchSalesData() {
