@@ -3,4 +3,4 @@ const config = {
     CREATOR_ID: "YOUR_CREATOR_ID"
 };
 
-export default config;
+module.exports = config;

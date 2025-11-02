@@ -8,16 +8,40 @@ document.addEventListener("DOMContentLoaded", function(event) {
     // 売上データを取得する関数
     async function fetchSalesData() {
         try {
-            const response = await fetch(`https://api.line.me/v2/bot/message/creator/${CREATOR_ID}/sales`, {
-                headers: {
-                    'Authorization': `Bearer ${API_KEY}`,
-                    'Content-Type': 'application/json'
-                }
-            });
+            const response = await fetch('http://localhost:3000/api/sales');
             const data = await response.json();
-            displaySalesData(data);
+            
+            console.log('APIレスポンスの状態:', {
+                status: response.status,
+                data: data
+            });
+            
+            if (data.error) {
+                throw new Error(data.error);
+            }
+            
+            // データが空の場合の処理
+            if (!data || (Array.isArray(data) && data.length === 0)) {
+                const contents = document.getElementsByClassName("contents")[0];
+                contents.innerHTML = '<p>売上データが存在しません。</p>';
+                return;
+            }
+            
+            displaySalesData(data.items || data.sales || data);
         } catch (error) {
-            console.error('データの取得に失敗しました:', error);
+            console.error('データ取得エラーの詳細:', error);
+            const contents = document.getElementsByClassName("contents")[0];
+            contents.innerHTML = `
+                <div class="error-message">
+                    <p>エラーが発生しました: ${error.message}</p>
+                    <p>考えられる原因:</p>
+                    <ul>
+                        <li>クリエイターIDが正しくない</li>
+                        <li>APIキーが無効</li>
+                        <li>データが存在しない</li>
+                    </ul>
+                </div>
+            `;
         }
     }
 
@@ -27,12 +51,19 @@ document.addEventListener("DOMContentLoaded", function(event) {
         let html = '<table class="sales-table">';
         html += '<tr><th>スタンプ名</th><th>売上数</th><th>売上金額</th></tr>';
         
-        data.sales.forEach(item => {
+        // データが存在するか確認
+        if (!data || !Array.isArray(data)) {
+            contents.innerHTML = '<p>データが取得できませんでした。</p>';
+            console.log('受信したデータ:', data);
+            return;
+        }
+        
+        data.forEach(item => {
             html += `
                 <tr>
-                    <td>${item.sticker_name}</td>
-                    <td>${item.sales_count}</td>
-                    <td>${item.sales_amount}円</td>
+                    <td>${item.title || '不明'}</td>
+                    <td>${item.sales_count || 0}</td>
+                    <td>${item.sales_amount || 0}円</td>
                 </tr>
             `;
         });
